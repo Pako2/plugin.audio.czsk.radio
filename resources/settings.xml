@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings version="1">
+    <section id="plugin.audio.czsk.radio">
+        <category id="ui" label="30001">
+            <group id="browse" label="30002">
+                <setting id="items_per_page" type="integer" label="30003">
+                    <level>0</level>
+                    <default>50</default>
+                    <constraints>
+                        <minimum>20</minimum>
+                        <maximum>100</maximum>
+                        <step>10</step>
+                    </constraints>
+                    <control type="slider" format="integer">
+                        <popup>false</popup>
+                    </control>
+                </setting>
+            </group>
+            <group id="colors" label="30004">
+                <setting id="highlight_color" type="string" label="30005">
+                    <level>0</level>
+                    <default>FF00FFF0</default>
+                    <constraints>
+                        <options>
+                            <option label="30071">FF00FFF0</option>
+                            <option label="30072">FFFFD700</option>
+                            <option label="30073">FF00FF7F</option>
+                            <option label="30074">FFFFA500</option>
+                            <option label="30075">FF66CCFF</option>
+                            <option label="30076">FFFFFFFF</option>
+                        </options>
+                    </constraints>
+                    <control type="list" format="string"/>
+                </setting>
+                <setting id="nav_color" type="string" label="30006">
+                    <level>0</level>
+                    <default>FFFFD700</default>
+                    <constraints>
+                        <options>
+                            <option label="30072">FFFFD700</option>
+                            <option label="30071">FF00FFF0</option>
+                            <option label="30073">FF00FF7F</option>
+                            <option label="30074">FFFFA500</option>
+                            <option label="30075">FF66CCFF</option>
+                            <option label="30076">FFFFFFFF</option>
+                        </options>
+                    </constraints>
+                    <control type="list" format="string"/>
+                </setting>
+            </group>
+            <group id="notifs" label="30024">
+                <setting id="notif" type="boolean" label="30025">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>            
+            </group>        
+            <group id="stations_group" label="30015">
+                <setting id="select_visible_stations" type="action" label="30016">
+                    <level>0</level>
+                    <data>RunPlugin(plugin://plugin.audio.czsk.radio/?action=select_stations)</data>
+                    <control type="button" format="action"/>
+                </setting>
+            </group>
+        </category>
+        <category id="pvr" label="30017">
+            <group id="epg_range" label="30018">
+                <setting id="epg_past_days" type="integer" label="30019">
+                    <level>0</level>
+                    <default>7</default>
+                    <constraints>
+                        <minimum>1</minimum>
+                        <maximum>14</maximum>
+                    </constraints>
+                    <control type="slider" format="integer">
+                        <popup>false</popup>
+                    </control>
+                </setting>
+                <setting id="epg_future_days" type="integer" label="30020">
+                    <level>0</level>
+                    <default>7</default>
+                    <constraints>
+                        <minimum>1</minimum>
+                        <maximum>7</maximum>
+                    </constraints>
+                    <control type="slider" format="integer">
+                        <popup>false</popup>
+                    </control>
+                </setting>
+            </group>
+            <group id="epg_auto" label="30021">
+                <setting id="auto_pvr_gen" type="boolean" label="30022">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="auto_pvr_hours" type="integer" label="30023">
+                    <level>0</level>
+                    <default>12</default>
+                    <constraints>
+                        <minimum>1</minimum>
+                        <maximum>48</maximum>
+                    </constraints>
+                    <control type="slider" format="integer">
+                        <popup>false</popup>
+                    </control>
+                </setting>
+                <setting id="output_folder" type="path" label="30026" help="">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <!-- Allows an empty value if the user has not yet selected anything -->
+                        <allowempty>true</allowempty>
+                        <!-- Allows the creation of new folders and writing into them -->
+                        <writable>true</writable>
+                    </constraints>
+                    <control type="button" format="path">
+                        <!-- Window title when browsing folders -->
+                        <heading>30026</heading>
+                    </control>
+                </setting>
+            </group>
+        </category>
+    </section>
+</settings>

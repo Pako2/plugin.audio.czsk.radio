@@ -1,0 +1,403 @@
+# Kodi Media Center language file
+msgid ""
+msgstr ""
+"Project-Id-Version: plugin.audio.czsk.radio\n"
+"POT-Creation-Date: 2026-12-25 20:00+0100\n"
+"PO-Revision-Date: 2026-12-25 20:00+0100\n"
+"Last-Translator: Pako2\n"
+"Language-Team: Czech\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: cs_CZ\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgctxt "#30001"
+msgid "Appearance and browsing"
+msgstr "Vzhled a procházení"
+
+msgctxt "#30002"
+msgid "Pagination"
+msgstr "Stránkování"
+
+msgctxt "#30003"
+msgid "Items per page"
+msgstr "Počet položek na stránku"
+
+msgctxt "#30004"
+msgid "Color highlighting"
+msgstr "Barevné zvýraznění"
+
+msgctxt "#30005"
+msgid "Current program title color"
+msgstr "Barva názvu aktuálního pořadu"
+
+msgctxt "#30006"
+msgid "Navigation items color (pagination, sorting)"
+msgstr "Barva navigačních položek (stránkování, řazení)"
+
+msgctxt "#30015"
+msgid "Visible stations (Live and PVR/EPG)"
+msgstr "Viditelné stanice (Živě a PVR/EPG)"
+
+msgctxt "#30016"
+msgid "Select visible stations..."
+msgstr "Vybrat viditelné stanice..."
+
+msgctxt "#30017"
+msgid "PVR and EPG"
+msgstr "PVR a EPG"
+
+msgctxt "#30018"
+msgid "EPG range"
+msgstr "Rozsah EPG"
+
+msgctxt "#30019"
+msgid "Days in the past"
+msgstr "Počet dnů zpětně"
+
+msgctxt "#30020"
+msgid "Days ahead"
+msgstr "Počet dnů dopředu"
+
+msgctxt "#30021"
+msgid "Automatic update (without IPTV Merge)"
+msgstr "Automatická aktualizace (bez IPTV Merge)"
+
+msgctxt "#30022"
+msgid "Generate playlist and EPG in background"
+msgstr "Generovat playlist a EPG na pozadí"
+
+msgctxt "#30023"
+msgid "Update interval (hours)"
+msgstr "Interval aktualizace (hodiny)"
+
+msgctxt "#30024"
+msgid "Notifications"
+msgstr "Notifikace"
+
+msgctxt "#30025"
+msgid "Enable notification of events running in the background"
+msgstr "Povolit oznamování událostí, probíhajících na pozadí"
+
+
+
+
+msgctxt "#30071"
+msgid "[COLOR FF00FFF0]Cyan (default)[/COLOR]"
+msgstr "[COLOR FF00FFF0]Tyrkysová (výchozí)[/COLOR]"
+
+msgctxt "#30072"
+msgid "[COLOR FFFFD700]Gold[/COLOR]"
+msgstr "[COLOR FFFFD700]Zlatá[/COLOR]"
+
+msgctxt "#30073"
+msgid "[COLOR FF00FF7F]Light green[/COLOR]"
+msgstr "[COLOR FF00FF7F]Světle zelená[/COLOR]"
+
+msgctxt "#30074"
+msgid "[COLOR FFFFA500]Orange[/COLOR]"
+msgstr "[COLOR FFFFA500]Oranžová[/COLOR]"
+
+msgctxt "#30075"
+msgid "[COLOR FF66CCFF]Light blue[/COLOR]"
+msgstr "[COLOR FF66CCFF]Světle modrá[/COLOR]"
+
+msgctxt "#30076"
+msgid "[COLOR FFFFFFFF]White[/COLOR]"
+msgstr "[COLOR FFFFFFFF]Bílá[/COLOR]"
+
+
+
+msgctxt "#30100"
+msgid "All Shows and Podcasts"
+msgstr "Všechny pořady a podcasty"
+
+msgctxt "#30101"
+msgid "Complete list of shows and podcasts"
+msgstr "Kompletní seznam pořadů a podcastů"
+
+msgctxt "#30102"
+msgid "Alphabetically (A-Z)"
+msgstr "Podle abecedy (A–Z)"
+
+msgctxt "#30103"
+msgid "Quick selection of shows and podcasts by initial letter"
+msgstr "Rychlý výběr pořadů a podcastů podle počátečního písmene"
+
+msgctxt "#30104"
+msgid "Shows and Podcasts of Station {}"
+msgstr "Pořady a podcasty stanice {}"
+
+msgctxt "#30105"
+msgid "[COLOR={}]« Back to Station / Category selection[/COLOR]"
+msgstr "[COLOR={}]« Zpět na výběr stanice / kategorie[/COLOR]"
+
+msgctxt "#30106"
+msgid "[COLOR={}]Next page ({}) »[/COLOR]"
+msgstr "[COLOR={}]Další stránka ({}) »[/COLOR]"
+
+msgctxt "#30107"
+msgid "« Back to topics and categories"
+msgstr "« Zpět na témata a kategorie"
+
+msgctxt "#30108"
+msgid "« Back to program list"
+msgstr "« Zpět na seznam pořadů"
+
+msgctxt "#30109"
+msgid "[COLOR={}]Order: Reverse - Switch to Default[/COLOR]"
+msgstr "[COLOR={}]Pořadí: Obrácené – přepnout na výchozí[/COLOR]"
+
+msgctxt "#30110"
+msgid "[COLOR={}]Order: Default - Switch to Reverse[/COLOR]"
+msgstr "[COLOR={}]Pořadí: Výchozí – přepnout na obrácené[/COLOR]"
+
+msgctxt "#30111"
+msgid "[COLOR={}]Sorting: From oldest (Part 1) - switch to newest[/COLOR]"
+msgstr "[COLOR={}]Řazení: Od nejstarších (1. díl) – přepnout na nejnovější[/COLOR]"
+
+msgctxt "#30112"
+msgid "[COLOR={}]Sorting: From newest - switch to oldest (Part 1)[/COLOR]"
+msgstr "[COLOR={}]Řazení: Od nejnovějších – přepnout na nejstarší (1. díl)[/COLOR]"
+
+msgctxt "#30113"
+msgid "Change and save the order of episodes displayed for this show"
+msgstr "Změnit a uložit pořadí zobrazených epizod pro tento pořad"
+
+msgctxt "#30114"
+msgid "[COLOR={}]Next episodes ({}) »[/COLOR]"
+msgstr "[COLOR={}]Další epizody ({}) »[/COLOR]"
+
+msgctxt "#30115"
+msgid "[COLOR={}]New search...[/COLOR]"
+msgstr "[COLOR={}]Nové hledání...[/COLOR]"
+
+msgctxt "#30116"
+msgid "Enter a new search query"
+msgstr "Zadat nový vyhledávací dotaz"
+
+msgctxt "#30117"
+msgid "Show search results for: {}"
+msgstr "Zobrazit výsledky hledání pro: {}"
+
+msgctxt "#30118"
+msgid "Delete from history"
+msgstr "Odstranit z historie"
+
+msgctxt "#30119"
+msgid "[COLOR={}]Clear all search history[/COLOR]"
+msgstr "[COLOR={}]Vymazat celou historii hledání[/COLOR]"
+
+msgctxt "#30120"
+msgid "Deletes all saved search terms"
+msgstr "Odstraní všechny uložené hledané výrazy"
+
+msgctxt "#30121"
+msgid "Search for a show or episode (min. 3 characters)"
+msgstr "Hledat pořad nebo epizodu (min. 3 znaky)"
+
+msgctxt "#30122"
+msgid "ČRo Show"
+msgstr "ČRo Pořad"
+
+msgctxt "#30123"
+msgid "STVR Show"
+msgstr "STVR Pořad"
+
+msgctxt "#30124"
+msgid "Shows and podcasts starting with {}"
+msgstr "Pořady a podcasty začínající na {}"
+
+
+msgctxt "#30150"
+msgid "Live"
+msgstr "Živě"
+
+msgctxt "#30151"
+msgid "Live broadcasting of stations ČRo and STVR"
+msgstr "Živé vysílání stanic ČRo a STVR"
+
+msgctxt "#30152"
+msgid "Latest Episodes (Favorite)"
+msgstr "Nejnovější epizody (Oblíbené)"
+
+msgctxt "#30153"
+msgid "Latest episodes of your favorite shows"
+msgstr "Nejnovější díly z vašich oblíbených pořadů"
+
+msgctxt "#30154"
+msgid "Favorite Shows"
+msgstr "Oblíbené pořady"
+
+msgctxt "#30155"
+msgid "List of saved favorite shows and podcasts"
+msgstr "Seznam uložených oblíbených pořadů a podcastů"
+
+msgctxt "#30156"
+msgid "Shows and Podcasts"
+msgstr "Pořady a podcasty"
+
+msgctxt "#30157"
+msgid "Archive of shows and podcasts of ČRo and STVR"
+msgstr "Archiv pořadů a podcastů ČRo a STVR"
+
+msgctxt "#30158"
+msgid "Topics and Categories"
+msgstr "Témata a kategorie"
+
+msgctxt "#30159"
+msgid "Browsing the archive by topic and category"
+msgstr "Procházení archivu podle témat a kategorií"
+
+msgctxt "#30160"
+msgid "Searching"
+msgstr "Vyhledávání"
+
+msgctxt "#30161"
+msgid "Searching for shows and episodes across ČRo and STVR"
+msgstr "Hledání pořadů a epizod napříč ČRo a STVR"
+
+msgctxt "#30162"
+msgid "Settings"
+msgstr "Nastavení"
+
+msgctxt "#30163"
+msgid "Add-on Settings"
+msgstr "Nastavení doplňku"
+
+msgctxt "#30164"
+msgid "Czech Radio - National"
+msgstr "Český rozhlas – Celoplošné"
+
+msgctxt "#30165"
+msgid "Czech Radio - Regional"
+msgstr "Český rozhlas – Regionální"
+
+msgctxt "#30166"
+msgid "STVR - Slovak Radio"
+msgstr "STVR – Slovenský rozhlas"
+
+msgctxt "#30167"
+msgid "[COLOR={}]Set visible stations...[/COLOR]"
+msgstr "[COLOR={}]Nastavení viditelných stanic...[/COLOR]"
+
+msgctxt "#30168"
+msgid "Select stations displayed in the Live menu and in the PVR/EPG"
+msgstr "Vybrat stanice zobrazené v menu Živě a v PVR/EPG"
+
+msgctxt "#30169"
+msgid "Live broadcasting"
+msgstr "Živé vysílání"
+
+msgctxt "#30170"
+msgid "Hide Station"
+msgstr "Skrýt stanici"
+
+msgctxt "#30171"
+msgid "Czech Radio"
+msgstr "Český rozhlas"
+
+msgctxt "#30172"
+msgid "Archive of Czech Radio stations, shows and podcasts"
+msgstr "Archiv stanic, pořadů a podcastů Českého rozhlasu"
+
+msgctxt "#30173"
+msgid "STVR (Slovak Radio)"
+msgstr "STVR (Slovenský rozhlas)"
+
+msgctxt "#30174"
+msgid "Archive of STVR shows and podcasts"
+msgstr "Archiv pořadů a podcastů STVR"
+
+msgctxt "#30175"
+msgid "Remove from favorites ({})"
+msgstr "Odebrat z oblíbených ({})"
+
+msgctxt "#30176"
+msgid "Add to favorites ({})"
+msgstr "Přidat do oblíbených ({})"
+
+msgctxt "#30177"
+msgid "Sort episodes from newest ({})"
+msgstr "Řadit epizody od nejnovějších ({})"
+
+msgctxt "#30178"
+msgid "Sort episodes from oldest ({})"
+msgstr "Řadit epizody od nejstarších ({})"
+
+msgctxt "#30179"
+msgid "Czech Radio – Regional"
+msgstr "ČRo – Regionální"
+
+msgctxt "#30180"
+msgid "Czech Radio – Nationwide"
+msgstr "ČRo – Celoplošné"
+
+msgctxt "#30181"
+msgid "STVR – Slovak Radio"
+msgstr "STVR – Slovenský rozhlas"
+
+msgctxt "#30182"
+msgid "Other"
+msgstr "Ostatní"
+
+msgctxt "#30183"
+msgid "Select visible channels (Live + PVR/EPG)"
+msgstr "Vyberte viditelné stanice (Živě + PVR/EPG)"
+
+
+
+msgctxt "#30200"
+msgid "You don't have any favorite shows yet. Add them via the show's context menu."
+msgstr "Zatím nemáte žádné oblíbené pořady. Přidejte je přes kontextové menu pořadu."
+
+msgctxt "#30201"
+msgid "You don't have any favorite shows yet."
+msgstr "Zatím nemáte žádné oblíbené pořady."
+
+msgctxt "#30202"
+msgid "Enter at least 3 characters."
+msgstr "Zadejte alespoň 3 znaky."
+
+msgctxt "#30203"
+msgid "Nothing found for \"{}\"."
+msgstr "Pro \"{}\" nebylo nic nalezeno."
+
+msgctxt "#30204"
+msgid "The list of visible channels has been saved."
+msgstr "Seznam viditelných stanic byl uložen."
+
+msgctxt "#30205"
+msgid "Added to favorites: {}"
+msgstr "Přidáno do oblíbených: {}"
+
+msgctxt "#30206"
+msgid "Removed from favorites"
+msgstr "Odebráno z oblíbených"
+
+msgctxt "#30207"
+msgid "The program was not found in the broadcast schedule."
+msgstr "Pořad nebyl ve vysílacím schématu nalezen."
+
+msgctxt "#30208"
+msgid "The program has not ended yet."
+msgstr "Pořad ještě neskončil."
+
+msgctxt "#30209"
+msgid "The program is not linked to the Czech Radio archive."
+msgstr "Pořad nemá vazbu na archiv ČRo."
+
+msgctxt "#30210"
+msgid "Unfortunately, this feature is not available for Slovak stations."
+msgstr "Pro slovenské stanice tato funkce bohužel není k dispozici."
+
+msgctxt "#30211"
+msgid "Playlist and EPG have been updated !"
+msgstr "Playlist a EPG byly obnoveny !"
+
+
+
+msgctxt "#30400"
+msgid "*   Play from archive   *"
+msgstr "*   Přehrát z archivu   *"
