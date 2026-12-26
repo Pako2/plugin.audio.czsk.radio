@@ -137,8 +137,8 @@ def _group_label(provider, group):
     if provider == 'cro':
         return LANG(30179) if group == 'regional' else LANG(30180)
     if provider == 'stvr':
-        return LANG(30180)
-    return LANG(30181)
+        return LANG(30181)
+    return LANG(30182)
 
 
 def write_playlist(stations, output_path=None):
