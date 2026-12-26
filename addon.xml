@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.audio.czsk.radio" name="ČRo & STVR" version="0.0.1" provider-name="listener">
+<addon id="plugin.audio.czsk.radio" name="ČRo & STVR" version="0.0.3" provider-name="listener">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.pil" version="1.1.7"/>
@@ -32,6 +32,8 @@
             <fanart>resources/cro_stvr_fanart.png</fanart>
         </assets>
         <news>
+0.0.3 (2026-12-26)
+- oprava - nebylo změněno číslo verze v addon.xml
 0.0.2 (2026-12-26)
 - oprava - slovenské stanice se omylem řadily do ČRo - Celoplošné
 0.0.1
