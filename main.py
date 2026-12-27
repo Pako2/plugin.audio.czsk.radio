@@ -230,8 +230,8 @@ def show_live_list(provider_id: str, group: str):
             display_title = st.name
             plot = ""
 
-        li = xbmcgui.ListItem(label=label)
-        li.setProperty("IsPlayable", "true")
+        li = xbmcgui.ListItem(label = label, path = st.stream_url, offscreen = True)
+        li.setProperty("IsPlayable", "false")
         station_logo = st.logo or ADDON.getAddonInfo("icon")
         prog_thumb = (prog.image if (prog and prog.image) else station_logo)
         li.setArt({
@@ -266,7 +266,7 @@ def show_live_list(provider_id: str, group: str):
 
     win = xbmcgui.Window(10000)
     win.setProperty("czsk_radio.next_refresh_ts", str(min_end_ts))
-    xbmcplugin.endOfDirectory(HANDLE)
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc = False)
 
 def play_live(provider_id: str, station_id: str):
     provider = PROVIDERS.get(provider_id)
@@ -291,22 +291,26 @@ def play_live(provider_id: str, station_id: str):
         plot = ""
         art_thumb = st.logo
 
+    t_start = datetime.fromtimestamp(prog.start_ts).strftime("%H:%M") if prog.start_ts else ""
+    t_end = datetime.fromtimestamp(prog.end_ts).strftime("%H:%M") if prog.end_ts else ""
+    time_str = f" ({t_start}–{t_end})" if (t_start and t_end) else ""
+    hl_color = _get_highlight_color()
+    label = f"{st.name} » [COLOR={hl_color}]{prog.title}[/COLOR] «{time_str}"
     li = xbmcgui.ListItem(path=st.stream_url)
-    li.setProperty("IsPlayable", "true")
+    li.setLabel(label)
     li.setArt({
         "thumb": art_thumb,
         "icon": st.logo or ADDON.getAddonInfo("icon"),
         "fanart": _get_dimmed_fanart(),
     })
-
+    li.setIsFolder(False)
     info = li.getMusicInfoTag()
-    info.setTitle(title)
-    info.setArtist(st.name)
+    info.setTitle(label)
+    info.setArtist(plot)
     info.setAlbum(LANG(30169))
     if plot:
         info.setComment(plot)
         vinfo = li.getVideoInfoTag()
-        vinfo.setTitle(title)
         vinfo.setPlot(plot)
 
     if prog and prog.description:
@@ -321,8 +325,8 @@ def play_live(provider_id: str, station_id: str):
         "logo": st.logo,
         "use_icy": st.use_icy,
     }))
-
-    xbmcplugin.setResolvedUrl(HANDLE, True, li)
+    xbmc.Player().play(st.stream_url, li)
+    del li
 
 # ------------------------------------------------------------------
 # FAVORITE SHOWS AND LATEST EPISODES OF FAVORITE

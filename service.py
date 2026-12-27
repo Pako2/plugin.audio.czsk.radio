@@ -13,6 +13,7 @@ import time
 from resources.lib import pvr_gen
 from resources.lib.providers.cro import CroProvider
 from resources.lib.providers.stvr import StvrProvider
+from datetime import datetime as dt
 
 ADDON = xbmcaddon.Addon()
 ADDON_ID = ADDON.getAddonInfo("id")
@@ -199,7 +200,9 @@ class ArchivePlayer(xbmc.Player):
 
         self.play(playlist)
 
-
+def _get_highlight_color() -> str:
+    val = (xbmcaddon.Addon().getSetting("highlight_color") or "").strip()
+    return val if len(val) == 8 else "FF00FFF0"
 
 class RadioMonitor(xbmc.Monitor):
     def __init__(self):
@@ -256,10 +259,12 @@ class RadioMonitor(xbmc.Monitor):
         now_map = provider.get_now_playing()
         prog = now_map.get(station.get("id", ""))
         if not prog:
-            self._current_prog_end = int(time.time()) + 60
+            #self._current_prog_end = int(time.time()) + 10
+            self._current_prog_end = int(time.time()) + 2
             return
 
-        self._current_prog_end = prog.end_ts if prog.end_ts > int(time.time()) else int(time.time()) + 60
+        #self._current_prog_end = prog.end_ts if prog.end_ts > int(time.time()) else int(time.time()) + 10
+        self._current_prog_end = prog.end_ts if prog.end_ts > int(time.time()) else int(time.time()) + 2
 
         keep_icy = self._should_keep_icy(station)
         current_icy = (xbmc.getInfoLabel("MusicPlayer.Title") or "").strip()
@@ -267,20 +272,29 @@ class RadioMonitor(xbmc.Monitor):
 
         if not keep_icy and new_title == self._last_prog_title:
             return
-
         try:
             li = xbmcgui.ListItem(path=station.get("stream_url", ""))
+            #li = xbmcgui.ListItem(path=self.player.getPlayingFile())
             thumb = prog.image or station.get("logo") or ADDON.getAddonInfo("icon")
+            plitem = self.player.getPlayingItem()
+            fanart = plitem.getArt('fanart')
             li.setArt({
                 "thumb": thumb,
                 "icon": station.get("logo") or ADDON.getAddonInfo("icon"),
-                "fanart": ADDON.getAddonInfo("fanart"),
+                "fanart": fanart, #"fanart": ADDON.getAddonInfo("fanart"),
             })
 
             tag = li.getMusicInfoTag()
-            tag.setTitle(new_title)
-            tag.setArtist((prog.title if keep_icy else prog.description) or station.get("name", ""))
-            tag.setAlbum(prog.next_info or station.get("name", ""))
+            t_start = dt.fromtimestamp(prog.start_ts).strftime("%H:%M") if prog.start_ts else ""
+            t_end = dt.fromtimestamp(prog.end_ts).strftime("%H:%M") if prog.end_ts else ""
+            time_str = f" ({t_start}–{t_end})" if (t_start and t_end) else ""
+            hl_color = _get_highlight_color()
+            st_name = station.get('name', '')
+            label = f"{st_name} » [COLOR={hl_color}]{prog.title}[/COLOR] «{time_str}"
+            tag.setTitle(label)
+            li.setLabel(label)
+            tag.setArtist(prog.description if prog.description else st_name)
+            tag.setAlbum(prog.next_info or st_name)
             if prog.description:
                 tag.setComment(prog.description)
 
@@ -290,6 +304,7 @@ class RadioMonitor(xbmc.Monitor):
             self.player.updateInfoTag(li)
         except Exception:
             pass
+            
 
     def _check_gui_refresh(self):
         next_ts_str = self.win.getProperty("czsk_radio.next_refresh_ts")
