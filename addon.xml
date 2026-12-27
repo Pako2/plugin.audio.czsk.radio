@@ -1,38 +1,38 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.audio.czsk.radio" name="ČRo &amp; STVR" version="0.0.5" provider-name="listener">
-    <requires>
-        <import addon="xbmc.python" version="3.0.0"/>
-        <import addon="script.module.pil" version="1.1.7"/>
-    </requires>
-    <extension point="xbmc.python.pluginsource" library="main.py" provides="audio">
-        <provides>audio</provides>
-    </extension>
-    <extension library="service.py" point="xbmc.service">
-        <provides>audio</provides>
-    </extension>
-    <extension point="kodi.context.item">
-        <menu id="kodi.core.main">
-            <item library="playarch.py">
-                <label>30400</label>
-                <visible>
-                    Window.IsActive(radioguide)|Window.IsActive(radiosearch)
-                </visible>
-            </item>
-        </menu>
-    </extension>
-    <extension point="xbmc.addon.metadata">
-        <platform>all</platform>
-        <summary lang="en_GB">Public-service radio stations of the Czech Republic and Slovakia</summary>
-        <description lang="en_GB">Public-service radio stations of the Czech Republic and Slovakia</description>
-        <summary lang="cs_CZ">Veřejnoprávní rozhlasové stanice ČR a SR</summary>
-        <description lang="cs_CZ">Veřejnoprávní rozhlasové stanice ČR a SR</description>
-        <license>MIT License</license>
-        <language>cs_CZ</language>
-        <assets>
-            <icon>resources/cro_stvr_icon.png</icon>
-            <fanart>resources/cro_stvr_fanart.png</fanart>
-        </assets>
-        <news>
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<addon id="plugin.audio.czsk.radio" name="ČRo &amp; STVR" version="0.0.6" provider-name="listener">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1" />
+    <import addon="script.module.pil" version="1.1.7" />
+  </requires>
+  <extension library="main.py" point="xbmc.python.pluginsource">
+    <provides>audio</provides>
+  </extension>
+  <extension point="xbmc.service" library="service.py" />
+  <extension point="kodi.context.item">
+    <menu id="kodi.core.main">
+      <item library="playarch.py">
+        <label>30400</label>
+        <visible>
+          Window.IsActive(radioguide)|Window.IsActive(radiosearch)
+        </visible>
+      </item>
+    </menu>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <platform>all</platform>
+    <summary lang="en_GB">Public-service radio stations of the Czech Republic and Slovakia</summary>
+    <description lang="en_GB">Public-service radio stations of the Czech Republic and Slovakia</description>
+    <summary lang="cs_CZ">Veřejnoprávní rozhlasové stanice ČR a SR</summary>
+    <description lang="cs_CZ">Veřejnoprávní rozhlasové stanice ČR a SR</description>
+    <license>MIT License</license>
+    <language>cs_CZ</language>
+    <assets>
+      <icon>resources/cro_stvr_icon.png</icon>
+      <fanart>resources/cro_stvr_fanart.jpg</fanart>
+    </assets>
+    <news>
+0.0.6 (2026-12-27)
+- oprava - oprava struktury složek 
 0.0.5 (2026-12-27)
 - oprava - formát XML souboru addon.xml byl poškozený 
 0.0.4 (2026-12-27)
@@ -44,5 +44,5 @@
 0.0.1
 - prvni verze
         </news>
-    </extension>
+  </extension>
 </addon>
