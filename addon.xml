@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<addon id="plugin.audio.czsk.radio" name="ČRo &amp; STVR" version="0.0.6" provider-name="listener">
+<addon id="plugin.audio.czsk.radio" name="ČRo &amp; STVR" version="0.1.0" provider-name="listener">
   <requires>
     <import addon="xbmc.python" version="3.0.1" />
     <import addon="script.module.pil" version="1.1.7" />
@@ -21,9 +21,23 @@
   <extension point="xbmc.addon.metadata">
     <platform>all</platform>
     <summary lang="en_GB">Public-service radio stations of the Czech Republic and Slovakia</summary>
-    <description lang="en_GB">Public-service radio stations of the Czech Republic and Slovakia</description>
+    <description lang="en_GB">
+The add-on has two functions. Both involve radio stations from Czech Radio (Český rozhlas) and STVR:
+1. It generates a playlist and EPG for use, for example, in the IPTV Simple Client add-on.
+2. It allows browsing the archives of both institutions and playing back their content.
+    </description>
     <summary lang="cs_CZ">Veřejnoprávní rozhlasové stanice ČR a SR</summary>
-    <description lang="cs_CZ">Veřejnoprávní rozhlasové stanice ČR a SR</description>
+    <description lang="cs_CZ">
+Doplněk má dvě funkce. Obě zahrnují rozhlasové stanice Českého rozhlasu a STVR:
+1. Generuje playlist a EPG pro použití např. v doplňku IPTV Simple Client.
+2. Umožňuje procházení archivu obou institucí a přehrávání jeho obsahu.
+    </description>
+    <summary lang="sk_SK">Verejnoprávne rozhlasové stanice ČR a SR</summary>
+    <description lang="sk_SK">
+Doplnok má dve funkcie. Obe zahŕňajú rozhlasové stanice Českého rozhlasu a STVR:
+1. Generuje playlist a EPG pre použitie napr. v doplnku IPTV Simple Client.
+2. Umožňuje prechádzanie archívu oboch inštitúcií a prehrávanie jeho obsahu.
+    </description>
     <license>MIT License</license>
     <language>cs_CZ</language>
     <assets>
@@ -31,6 +45,8 @@
       <fanart>resources/cro_stvr_fanart.jpg</fanart>
     </assets>
     <news>
+0.1.0 (2026-12-28)
+- oprava - řada drobných úprav - např. změna ikon v nabídkách 
 0.0.6 (2026-12-27)
 - oprava - oprava struktury složek 
 0.0.5 (2026-12-27)

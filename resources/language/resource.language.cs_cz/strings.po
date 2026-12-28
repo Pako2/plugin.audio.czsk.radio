@@ -65,8 +65,8 @@ msgid "Automatic update (without IPTV Merge)"
 msgstr "Automatická aktualizace (bez IPTV Merge)"
 
 msgctxt "#30022"
-msgid "Generate playlist and EPG in background"
-msgstr "Generovat playlist a EPG na pozadí"
+msgid "Generate playlist and EPG (in background)"
+msgstr "Generovat playlist a EPG (na pozadí)"
 
 msgctxt "#30023"
 msgid "Update interval (hours)"

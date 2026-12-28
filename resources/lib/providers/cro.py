@@ -180,6 +180,7 @@ class CroProvider(BaseProvider):
                     stream_url=mp3_direct[0]["url"],
                     logo=logo,
                     use_icy=(code in self.ICY_CODES),
+                    ad_hoc = attrs.get("isAdHocStream")
                 )
             )
             if uuid:

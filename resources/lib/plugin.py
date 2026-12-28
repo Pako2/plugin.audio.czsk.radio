@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# plugin.py
+# resources/plugin.py
 
 import json
 import os
@@ -26,6 +26,8 @@ from PIL import Image
 
 ADDON = xbmcaddon.Addon()
 ADDON_NAME = ADDON.getAddonInfo('name')
+PROFILE_DIR = xbmcvfs.translatePath(ADDON.getAddonInfo('profile'))
+ADDON_DIR = xbmcvfs.translatePath(ADDON.getAddonInfo('path'))
 HANDLE = int(sys.argv[1])
 BASE_URL = sys.argv[0]
 handle = int(sys.argv[1])
@@ -48,16 +50,15 @@ def notify(text, icon = None, backgr = False):
 def _get_dimmed_fanart():
     # The name of the target file with the current ALPHA parameter (eg fanart_dim_85.jpg)
     target_filename = f"fanart_dim_{str(ALPHA).replace('0.','')}.jpg"
-    profile_dir = xbmcvfs.translatePath(ADDON.getAddonInfo('profile'))
-    target_path = os.path.join(profile_dir, target_filename)
+    target_path = os.path.join(PROFILE_DIR, target_filename)
     # 1. If the current version already exists, we will immediately return it
     if os.path.exists(target_path):
         return target_path
     # 2. Otherwise, we will delete any older versions with different parameters
-    for fname in os.listdir(profile_dir):
+    for fname in os.listdir(PROFILE_DIR):
         if fname.startswith("fanart_dim_") and fname.endswith(".jpg"):
             try:
-                os.remove(os.path.join(profile_dir, fname))
+                os.remove(os.path.join(PROFILE_DIR, fname))
             except OSError:
                 pass
     # 3. We will generate a new version from the default fanart.jpg in the resources plugin
@@ -71,6 +72,10 @@ def _get_dimmed_fanart():
     except Exception as e:
         xbmc.log(f"[ČRo & STVR] Fanart dim error: {e}", xbmc.LOGERROR)
         return source_path
+
+def _get_provider_icon(provider: str) -> str:
+    target_filename = f"{provider}_256x256.png"
+    return os.path.join(ADDON_DIR, 'resources', target_filename)
 
 def _get_highlight_color() -> str:
     val = (xbmcaddon.Addon().getSetting("highlight_color") or "").strip()
@@ -181,23 +186,24 @@ def _build_show_context_menu(sh, fav_ids: set, sort_map: dict) -> list:
     return items
 
 def show_root():
-    add_dir(LANG(30150), {"action": "live_groups"}, plot=LANG(30151))
-    add_dir(LANG(30152), {"action": "favorites_latest"}, plot=LANG(30153))
-    add_dir(LANG(30154), {"action": "favorites_list"}, plot=LANG(30155))
-    add_dir(LANG(30156), {"action": "shows_root"}, plot=LANG(30157))
-    add_dir(LANG(30158), {"action": "categories_root"}, plot=LANG(30159))
-    add_dir(LANG(30160), {"action": "search_menu"}, plot=LANG(30161))
-    add_dir(LANG(30162), {"action": "settings"}, plot=LANG(30163))
+    add_dir(LANG(30150), {"action": "live_groups"}, 'DefaultAddonPVRClient.png', plot=LANG(30151))
+    add_dir(LANG(30152), {"action": "favorites_latest"}, 'DefaultRecentlyAddedEpisodes.png', plot=LANG(30153))
+    add_dir(LANG(30154), {"action": "favorites_list"}, 'DefaultFavourites.png', plot=LANG(30155))
+    add_dir(LANG(30156), {"action": "shows_root"}, 'DefaultAddonMusic.png', plot=LANG(30157))
+    add_dir(LANG(30158), {"action": "categories_root"}, 'DefaultGenre.png', plot=LANG(30159))
+    add_dir(LANG(30160), {"action": "search_menu"}, 'DefaultMusicSearch.png', plot=LANG(30161))
+    add_dir(LANG(30162), {"action": "settings"}, 'DefaultAddonProgram.png', plot=LANG(30163))
     xbmcplugin.endOfDirectory(HANDLE)
 
 def show_live_groups():
     nav_color = _get_nav_color()
-    add_dir(LANG(30164), {"action": "live_list", "provider": "cro", "group": "allover"})
-    add_dir(LANG(30165), {"action": "live_list", "provider": "cro", "group": "regional"})
-    add_dir(LANG(30166), {"action": "live_list", "provider": "stvr", "group": "stvr"})
+    add_dir(LANG(30164), {"action": "live_list", "provider": "cro", "group": "allover"}, _get_provider_icon("cro"))
+    add_dir(LANG(30165), {"action": "live_list", "provider": "cro", "group": "regional"}, _get_provider_icon("cro"))
+    add_dir(LANG(30166), {"action": "live_list", "provider": "stvr", "group": "stvr"}, _get_provider_icon("stvr"))
     add_action(
         LANG(30167).format(nav_color),
         {"action": "select_stations"},
+        'DefaultAddonProgram.png',
         plot=LANG(30168),
     )
     xbmcplugin.endOfDirectory(HANDLE)
@@ -240,23 +246,19 @@ def show_live_list(provider_id: str, group: str):
             "thumb": prog_thumb,
             "poster": prog_thumb,
             "fanart": _get_dimmed_fanart(),
-
         })
 
-        info = li.getMusicInfoTag()
-        info.setTitle(display_title)
-        info.setArtist(st.name)
-        info.setAlbum(LANG(30169))
+        # ATTENTION ! You cannot use MusicInfoTag and VideoInfoTag simultaneously in this menu! 
+        #             Doing so would result in a duplicated context menu!        
+        #             But without VideoInfoTag, you can't set the "plot".
         if plot:
-            info.setComment(plot)
             vinfo = li.getVideoInfoTag()
-            vinfo.setTitle(display_title)
             vinfo.setPlot(plot)
+            #vinfo.setTitle(display_title)
 
-        hide_url = build_url({"action": "hide_station", "station_id": st.id})
-        li.addContextMenuItems([
-            (LANG(30170), f"RunPlugin({hide_url})"),
-        ])
+        if not st.ad_hoc:
+            hide_url = build_url({"action": "hide_station", "station_id": st.id})
+            li.addContextMenuItems([(LANG(30170), f"RunPlugin({hide_url})"),])
 
         url = build_url({
             "action": "play_live",
@@ -282,21 +284,22 @@ def play_live(provider_id: str, station_id: str):
     now_playing = provider.get_now_playing()
     prog = now_playing.get(st.id)
 
+    hl_color = _get_highlight_color()
     if prog:
         title = prog.title if not st.use_icy else st.name
         plot_parts = [p for p in (prog.description, prog.next_info) if p]
         plot = "\n".join(plot_parts)
         art_thumb = (prog.image if prog.image else st.logo) or ADDON.getAddonInfo("icon")
+        t_start = datetime.fromtimestamp(prog.start_ts).strftime("%H:%M") if prog.start_ts else ""
+        t_end = datetime.fromtimestamp(prog.end_ts).strftime("%H:%M") if prog.end_ts else ""
+        time_str = f" ({t_start}–{t_end})" if (t_start and t_end) else ""
+        label = f"{st.name} » [COLOR={hl_color}]{prog.title}[/COLOR] «{time_str}"
     else:
         title = st.name
         plot = ""
         art_thumb = st.logo
+        label = st.name
 
-    t_start = datetime.fromtimestamp(prog.start_ts).strftime("%H:%M") if prog.start_ts else ""
-    t_end = datetime.fromtimestamp(prog.end_ts).strftime("%H:%M") if prog.end_ts else ""
-    time_str = f" ({t_start}–{t_end})" if (t_start and t_end) else ""
-    hl_color = _get_highlight_color()
-    label = f"{st.name} » [COLOR={hl_color}]{prog.title}[/COLOR] «{time_str}"
     li = xbmcgui.ListItem(path=st.stream_url)
     li.setLabel(label)
     li.setArt({
@@ -369,7 +372,7 @@ def show_favorites_list():
 
 def show_favorites_latest():
     sort_map = favorites_db.get_all_show_sorts()
-    fav_shows = [sh for sh in favorites_db.list_favorites() if sort_map.get(sh.id, "desc") != "asc"]
+    fav_shows = [sh for sh in favorites_db.list_favorites()]
     if not fav_shows:
         notify(LANG(30201), xbmcgui.NOTIFICATION_INFO)
         xbmcplugin.endOfDirectory(HANDLE)
@@ -379,10 +382,15 @@ def show_favorites_latest():
         prov = PROVIDERS.get(sh.provider)
         if not prov:
             return []
+        # With STVR, multi-part reads have a reversed timestamp for individual parts, we take the first 5 from the API
         try:
-            eps, _ = prov.get_episodes(show_id=sh.id, sort="desc", page=1, limit=5)
-            # With STVR, multi-part reads have a reversed timestamp for individual parts, we take the first 5 from the API
-            return eps[:5]
+            if (sort_map.get(sh.id, "desc") == "desc"):
+                eps, _ = prov.get_episodes(show_id=sh.id, sort="desc", page=1, limit=5)
+                return eps[:5]
+
+            else:
+                eps, _ = prov.get_episodes(show_id=sh.id, sort="desc", page=-1, limit=5)
+                return eps[-5:]
         except Exception:
             return []
 
@@ -458,11 +466,13 @@ def show_archive_providers(target_action: str):
     add_dir(
         LANG(30171),
         {"action": target_action, "provider": "cro"},
+         _get_provider_icon("cro"),
         plot=LANG(30172),
     )
     add_dir(
         LANG(30173),
         {"action": target_action, "provider": "stvr"},
+         _get_provider_icon("stvr"),
         plot=LANG(30174),
     )
     xbmcplugin.endOfDirectory(HANDLE)
@@ -476,11 +486,13 @@ def show_archive_stations(provider_id: str):
     add_dir(
         LANG(30100),
         {"action": "shows_list", "provider": provider_id, "page": 1},
+        'DefaultAddonMusic.png',
         plot=LANG(30101),
     )
     add_dir(
         LANG(30102),
         {"action": "shows_alphabet", "provider": provider_id},
+        'DefaultMusicVideoTitle.png',
         plot=LANG(30103),
     )
 
@@ -551,6 +563,7 @@ def show_shows_list(
         add_action(
             LANG(30105).format(nav_color),
             {"action": "nav_back", "target": urlencode(target_params)},
+            'DefaultFolderBack.png'
         )
 
     shows, has_more = provider.get_shows(
@@ -598,7 +611,7 @@ def show_shows_list(
             next_params["station_id"] = station_id
         if category_id:
             next_params["category_id"] = category_id
-        add_dir(LANG(30106).format(nav_color, page + 1), next_params)
+        add_dir(LANG(30106).format(nav_color, page + 1), next_params, 'DefaultFolder.png')
 
     xbmcplugin.endOfDirectory(HANDLE)
 
@@ -641,7 +654,7 @@ def show_episodes_list(
         add_action(
             f"[COLOR={nav_color}]{back_label}[/COLOR]",
             {"action": "nav_back", "target": urlencode(target_params)},
-            icon=show_image,
+            icon='DefaultFolderBack.png'
         )
 
     if provider_id == "stvr":
@@ -676,7 +689,7 @@ def show_episodes_list(
     add_dir(
         toggle_label,
         toggle_params,
-        icon=show_image,
+        icon = 'DefaultAddonsUpdates.png',
         plot=LANG(30113),
     )
 
@@ -762,7 +775,8 @@ def show_episodes_list(
         add_dir(
             LANG(30114).format(nav_color, page + 1),
             next_ep_params,
-            icon=show_image,
+            #icon=show_image,
+            icon='DefaultFolder.png',
         )
 
     xbmcplugin.endOfDirectory(HANDLE)
@@ -824,10 +838,9 @@ def play_episode(params: dict):
 # ------------------------------------------------------------------
 
 def _get_search_history_path() -> str:
-    profile_dir = xbmcvfs.translatePath(ADDON.getAddonInfo("profile"))
-    if not os.path.exists(profile_dir):
-        os.makedirs(profile_dir, exist_ok=True)
-    return os.path.join(profile_dir, "search_history.json")
+    if not os.path.exists(PROFILE_DIR):
+        os.makedirs(PROFILE_DIR, exist_ok=True)
+    return os.path.join(PROFILE_DIR, "search_history.json")
 
 def _load_search_history() -> list:
     path = _get_search_history_path()
@@ -877,6 +890,7 @@ def show_search_menu():
     add_dir(
         LANG(30115).format(nav_color),
         {"action": "search"},
+        'DefaultMusicSearch.png',
         plot=LANG(30116),
     )
 
@@ -913,6 +927,7 @@ def show_search_menu():
         add_action(
             LANG(30119).format(nav_color),
             {"action": "search_clear"},
+            'DefaultAddonNone.png',
             plot=LANG(30120),
         )
 
@@ -1036,7 +1051,7 @@ def show_alphabet_menu(provider_id: str):
         add_dir(
             letter,
             {"action": "shows_letter", "provider": provider_id, "letter": letter},
-            plot=LANG(30124).format(letter),
+             plot=LANG(30124).format(letter),
         )
     xbmcplugin.endOfDirectory(HANDLE)
 
@@ -1106,7 +1121,9 @@ def router():
     elif action == "play_live":
         play_live(params.get("provider", ""), params.get("station_id", ""))
     elif action == "select_stations":
-        all_stations = PROVIDERS["cro"].get_stations() + PROVIDERS["stvr"].get_stations()
+        cro_stations = [s for s in PROVIDERS["cro"].get_stations() if not s.ad_hoc]
+        stvr_stations = PROVIDERS["stvr"].get_stations()
+        all_stations = cro_stations + stvr_stations
         if open_station_selector(all_stations):
             notify(LANG(30204), xbmcgui.NOTIFICATION_INFO)
             xbmc.executebuiltin("Container.Refresh")

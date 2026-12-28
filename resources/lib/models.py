@@ -13,6 +13,7 @@ class Station:
     stream_url: str         # Direct stream URL
     logo: str = ""
     use_icy: bool = False   # True = keep ICY track, False = overwrite with program from API
+    ad_hoc: bool = False 
 
 
 @dataclass

@@ -94,7 +94,7 @@
                     <default>true</default>
                     <control type="toggle"/>
                 </setting>
-                <setting id="auto_pvr_hours" type="integer" label="30023">
+                <setting id="auto_pvr_hours" type="integer" label="30023" parent="auto_pvr_gen">
                     <level>0</level>
                     <default>12</default>
                     <constraints>
@@ -104,8 +104,13 @@
                     <control type="slider" format="integer">
                         <popup>false</popup>
                     </control>
+                    <dependencies>
+                        <dependency type="enable">
+                            <condition setting="auto_pvr_gen" operator="is">true</condition>
+                        </dependency>
+                    </dependencies>
                 </setting>
-                <setting id="output_folder" type="path" label="30026" help="">
+                <setting id="output_folder" type="path" label="30026" help="" parent="auto_pvr_gen">
                     <level>0</level>
                     <default/>
                     <constraints>
@@ -118,6 +123,11 @@
                         <!-- Window title when browsing folders -->
                         <heading>30026</heading>
                     </control>
+                    <dependencies>
+                        <dependency type="enable">
+                            <condition setting="auto_pvr_gen" operator="is">true</condition>
+                        </dependency>
+                    </dependencies>
                 </setting>
             </group>
         </category>

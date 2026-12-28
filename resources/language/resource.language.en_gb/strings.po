@@ -65,7 +65,7 @@ msgid "Automatic update (without IPTV Merge)"
 msgstr ""
 
 msgctxt "#30022"
-msgid "Generate playlist and EPG in background"
+msgid "Generate playlist and EPG (in background)"
 msgstr ""
 
 msgctxt "#30023"
