@@ -84,6 +84,30 @@ msgctxt "#30026"
 msgid "Folder for saving the playlist and EPG"
 msgstr ""
 
+msgctxt "#30027"
+msgid "Playback"
+msgstr ""
+
+msgctxt "#30028"
+msgid "Audio quality and format"
+msgstr ""
+
+msgctxt "#30029"
+msgid "Prefer AAC over MP3"
+msgstr ""
+
+msgctxt "#30030"
+msgid "Open fullscreen player"
+msgstr ""
+
+msgctxt "#30031"
+msgid "When starting live broadcast"
+msgstr ""
+
+msgctxt "#30032"
+msgid "When starting archive show"
+msgstr ""
+
 
 
 msgctxt "#30071"
@@ -209,6 +233,10 @@ msgstr ""
 
 msgctxt "#30124"
 msgid "Shows and podcasts starting with {}"
+msgstr ""
+
+msgctxt "#30125"
+msgid "ALL AD-HOC STATIONS"
 msgstr ""
 
 
@@ -346,6 +374,10 @@ msgstr "Ostatné"
 
 msgctxt "#30183"
 msgid "Select visible channels (Live + PVR/EPG)"
+msgstr ""
+
+msgctxt "#30184"
+msgid "Hide all ad-hoc stations"
 msgstr ""
 
 

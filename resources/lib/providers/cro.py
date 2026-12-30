@@ -145,19 +145,31 @@ class CroProvider(BaseProvider):
                 continue
 
             links = attrs.get("audioLinks") or []
-            mp3_direct = [
-                lnk for lnk in links
-                if lnk.get("variant") == "mp3"
-                and lnk.get("linkType") == "directstream"
-                and lnk.get("url")
-            ]
-            if not mp3_direct:
+            settings = xbmcaddon.Addon().getSettings()
+            prefer_aac = settings.getBool('prefer_aac')
+            aac_direct = []
+            if prefer_aac:
+                aac_direct = [
+                    lnk for lnk in links
+                    if lnk.get("variant") == "aac"
+                    and lnk.get("linkType") == "directstream"
+                    and lnk.get("url")
+                ]
+            if not aac_direct:
                 mp3_direct = [
                     lnk for lnk in links
-                    if lnk.get("variant") == "mp3" and lnk.get("url")
+                    if lnk.get("variant") == "mp3"
+                    and lnk.get("linkType") == "directstream"
+                    and lnk.get("url")
                 ]
-            mp3_direct.sort(key=lambda s: int(s.get("bitrate") or 0), reverse=True)
-            if not mp3_direct:
+                if not mp3_direct:
+                    mp3_direct = [
+                        lnk for lnk in links
+                        if lnk.get("variant") == "mp3" and lnk.get("url")
+                    ]
+            audio_direct = aac_direct or mp3_direct
+            audio_direct.sort(key=lambda s: int(s.get("bitrate") or 0), reverse=True)
+            if not audio_direct:
                 continue
 
             station_id = f"cro:{code}"
@@ -177,7 +189,7 @@ class CroProvider(BaseProvider):
                     provider="cro",
                     group=group,
                     name=attrs.get("shortTitle") or attrs.get("title") or code,
-                    stream_url=mp3_direct[0]["url"],
+                    stream_url=audio_direct[0]["url"],
                     logo=logo,
                     use_icy=(code in self.ICY_CODES),
                     ad_hoc = attrs.get("isAdHocStream")
@@ -309,7 +321,7 @@ class CroProvider(BaseProvider):
 
 
     # ------------------------------------------------------------------
-    # ARCHIVE: Categories, Shows and Episodes (Step 3)
+    # ARCHIVE: Categories, Shows and Episodes
     # ------------------------------------------------------------------
 
     def get_categories(self) -> List[Category]:
@@ -437,9 +449,6 @@ class CroProvider(BaseProvider):
             xbmc.log(f"[ČRo & STVR] CRO get_shows all chyba: {e}", xbmc.LOGWARNING)
             return [], False
 
-
-
-
     def get_episodes(
         self,
         show_id: str,
@@ -481,6 +490,9 @@ class CroProvider(BaseProvider):
             for item in payload.get("data") or []:
                 ep_uuid = item.get("id") or ""
                 attrs = item.get("attributes") or {}
+                part = attrs.get("part") or 0
+                mirrored = attrs.get("mirroredSerial") or {}
+                total_parts = mirrored.get("totalParts") or 0
                 rels = item.get("relationships") or {}
                 title = (attrs.get("title") or "").strip()
                 if not ep_uuid or not title:
@@ -526,6 +538,8 @@ class CroProvider(BaseProvider):
                         published_at=published_at,
                         image=image,
                         show_title=show_title,
+                        part = part,
+                        total_parts = total_parts,
                     )
                 )
 
@@ -555,6 +569,9 @@ class CroProvider(BaseProvider):
             desc = _clean_text(attrs.get("description") or attrs.get("shortDescription"))
             duration = int(attrs.get("duration") or 0)
             published_at = attrs.get("since") or attrs.get("publishedSince") or ""
+            part = attrs.get("part") or 0
+            mirrored = attrs.get("mirroredSerial") or {}
+            total_parts = mirrored.get("totalParts") or 0
             image = self._extract_image(attrs, rels, inc_map)
 
             show_title = (attrs.get("showTitle") or "").strip()
@@ -591,6 +608,8 @@ class CroProvider(BaseProvider):
                     published_at=published_at,
                     image=image,
                     show_title=show_title,
+                    part = part,
+                    total_parts = total_parts,
                 )
             )
         return episodes

@@ -53,8 +53,8 @@
                     <level>0</level>
                     <default>true</default>
                     <control type="toggle"/>
-                </setting>            
-            </group>        
+                </setting>
+            </group>
             <group id="stations_group" label="30015">
                 <setting id="select_visible_stations" type="action" label="30016">
                     <level>0</level>
@@ -63,6 +63,30 @@
                 </setting>
             </group>
         </category>
+
+        <category id="playback" label="30027">
+            <group id="audio_format" label="30028">
+                <setting id="prefer_aac" type="boolean" label="30029">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+            <group id="fullscreen_player" label="30030">
+                <setting id="open_player_live" type="boolean" label="30031">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="open_player_archive" type="boolean" label="30032">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+        </category>
+
+
         <category id="pvr" label="30017">
             <group id="epg_range" label="30018">
                 <setting id="epg_past_days" type="integer" label="30019">
@@ -114,13 +138,10 @@
                     <level>0</level>
                     <default/>
                     <constraints>
-                        <!-- Allows an empty value if the user has not yet selected anything -->
                         <allowempty>true</allowempty>
-                        <!-- Allows the creation of new folders and writing into them -->
                         <writable>true</writable>
                     </constraints>
                     <control type="button" format="path">
-                        <!-- Window title when browsing folders -->
                         <heading>30026</heading>
                     </control>
                     <dependencies>

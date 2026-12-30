@@ -286,7 +286,7 @@ class StvrProvider(BaseProvider):
         return []
 
     # ------------------------------------------------------------------
-    # ARCHIVE: Categories, Shows and Episodes (Step 3)
+    # ARCHIVE: Categories, Shows and Episodes
     # ------------------------------------------------------------------
 
     def get_categories(self) -> List[Category]:

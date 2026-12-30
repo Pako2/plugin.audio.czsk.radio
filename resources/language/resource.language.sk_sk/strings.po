@@ -84,6 +84,31 @@ msgctxt "#30026"
 msgid "Folder for saving the playlist and EPG"
 msgstr "Priečinok pre ukladanie playlistu a EPG"
 
+msgctxt "#30027"
+msgid "Playback"
+msgstr "Prehrávanie"
+
+msgctxt "#30028"
+msgid "Audio quality and format"
+msgstr "Kvalita a formát zvuku"
+
+msgctxt "#30029"
+msgid "Prefer AAC over MP3"
+msgstr "Preferovať AAC pred MP3"
+
+msgctxt "#30030"
+msgid "Open fullscreen player"
+msgstr "Otvoriť prehrávač na celú obrazovku"
+
+msgctxt "#30031"
+msgid "When starting live broadcast"
+msgstr "Po spustení živého vysielania"
+
+msgctxt "#30032"
+msgid "When starting archive show"
+msgstr "Po spustení relácie z archívu"
+
+
 
 msgctxt "#30071"
 msgid "[COLOR FF00FFF0]Cyan (default)[/COLOR]"
@@ -210,6 +235,9 @@ msgctxt "#30124"
 msgid "Shows and podcasts starting with {}"
 msgstr "Relácie a podcasty začínajúce na {}"
 
+msgctxt "#30125"
+msgid "ALL AD-HOC STATIONS"
+msgstr "VŠETKY AD HOC STANICE"
 
 
 msgctxt "#30150"
@@ -347,6 +375,10 @@ msgstr "Ostatné"
 msgctxt "#30183"
 msgid "Select visible channels (Live + PVR/EPG)"
 msgstr "Vyberte viditeľné stanice (Živo + PVR/EPG)"
+
+msgctxt "#30184"
+msgid "Hide all ad-hoc stations"
+msgstr "Skryť všetky ad hoc stanice"
 
 
 msgctxt "#30200"

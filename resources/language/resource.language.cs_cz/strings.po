@@ -84,6 +84,29 @@ msgctxt "#30026"
 msgid "Folder for saving the playlist and EPG
 msgstr "Složka pro ukládání playlistu a EPG"
 
+msgctxt "#30027"
+msgid "Playback"
+msgstr "Přehrávání"
+
+msgctxt "#30028"
+msgid "Audio quality and format"
+msgstr "Kvalita a formát zvuku"
+
+msgctxt "#30029"
+msgid "Prefer AAC over MP3"
+msgstr "Preferovat AAC před MP3"
+
+msgctxt "#30030"
+msgid "Open fullscreen player"
+msgstr "Otevřít přehrávač na celou obrazovku"
+
+msgctxt "#30031"
+msgid "When starting live broadcast"
+msgstr "Po spuštění živého vysílání"
+
+msgctxt "#30032"
+msgid "When starting archive show"
+msgstr "Po spuštění pořadu z archivu"
 
 
 
@@ -212,6 +235,10 @@ msgstr "STVR Pořad"
 msgctxt "#30124"
 msgid "Shows and podcasts starting with {}"
 msgstr "Pořady a podcasty začínající na {}"
+
+msgctxt "#30125"
+msgid "ALL AD-HOC STATIONS"
+msgstr "VŠECHNY AD HOC STANICE"
 
 
 msgctxt "#30150"
@@ -349,6 +376,10 @@ msgstr "Ostatní"
 msgctxt "#30183"
 msgid "Select visible channels (Live + PVR/EPG)"
 msgstr "Vyberte viditelné stanice (Živě + PVR/EPG)"
+
+msgctxt "#30184"
+msgid "Hide all ad-hoc stations"
+msgstr "Skrýt všechny ad hoc stanice"
 
 
 

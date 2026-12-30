@@ -59,4 +59,6 @@ class Episode:
     published_at: str = ""  # ISO publication date/time (for display and sorting)
     image: str = ""
     show_title: str = ""    # Show title (useful for a favorites aggregator and search)
+    part: int = 0           # Number of episode
+    total_parts: int = 0    # Total number of parts
 

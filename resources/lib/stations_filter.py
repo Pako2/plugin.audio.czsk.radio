@@ -43,7 +43,6 @@ def save_hidden_station_ids(hidden_ids: Set[str]):
     except Exception as e:
         xbmc.log(f"[ČRo & STVR] Chyba zápisu hidden_stations.json: {e}", xbmc.LOGWARNING)
 
-
 def hide_station(station_id: str):
     if not station_id:
         return
@@ -51,6 +50,10 @@ def hide_station(station_id: str):
     hidden.add(station_id)
     save_hidden_station_ids(hidden)
 
+def hide_adhoc():
+    hidden = get_hidden_station_ids()
+    hidden.add("adhoc")
+    save_hidden_station_ids(hidden)
 
 def filter_visible_stations(stations: List[Station]) -> List[Station]:
     hidden = get_hidden_station_ids()
@@ -61,20 +64,19 @@ def filter_visible_stations(stations: List[Station]) -> List[Station]:
 
 def open_station_selector(stations: List[Station]) -> bool:
     """Opens a multi-select dialog in Kodi to select visible stations. Returns True on save."""
-    #clean_stations = [st for st in stations if st.id != "cro:webik"]
     clean_stations = stations
     if not clean_stations:
         return False
 
     hidden = get_hidden_station_ids()
-    labels: List[str] = []
-    preselected: List[int] = []
+    labels: List[str] = [ADDON.getLocalizedString(30125)]
+    preselected: List[int] = [0,] if "adhoc" not in hidden else []
 
     for idx, st in enumerate(clean_stations):
         prefix = "ČRo" if st.provider == "cro" else "STVR"
         labels.append(f"[{prefix}] {st.name}")
         if st.id not in hidden:
-            preselected.append(idx)
+            preselected.append(idx+1)
 
     selected = xbmcgui.Dialog().multiselect(
         ADDON.getLocalizedString(30183),
@@ -85,9 +87,12 @@ def open_station_selector(stations: List[Station]) -> bool:
         return False
 
     selected_set = set(selected)
+    xbmc.log("################### selected_set = {}".format(selected_set), xbmc.LOGINFO)
     new_hidden = {
         st.id for idx, st in enumerate(clean_stations)
-        if idx not in selected_set
+        if idx+1 not in selected_set
     }
+    if 0 not in selected_set:
+        new_hidden.add("adhoc")
     save_hidden_station_ids(new_hidden)
     return True

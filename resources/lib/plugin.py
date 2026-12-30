@@ -5,7 +5,8 @@ import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+from functools import lru_cache
 from urllib.parse import parse_qsl, quote, urlencode
 
 import xbmc
@@ -20,9 +21,13 @@ from resources.lib.providers.stvr import StvrProvider
 from resources.lib.stations_filter import (
     filter_visible_stations,
     hide_station,
+    hide_adhoc,
     open_station_selector,
+    get_hidden_station_ids,
 )
 from PIL import Image
+import re
+
 
 ADDON = xbmcaddon.Addon()
 ADDON_NAME = ADDON.getAddonInfo('name')
@@ -32,6 +37,11 @@ HANDLE = int(sys.argv[1])
 BASE_URL = sys.argv[0]
 handle = int(sys.argv[1])
 ALPHA = 0.85
+ZONE_SUMMER = timezone(timedelta(hours=2))
+ZONE_WINTER = timezone(timedelta(hours=1))
+TEMP_DATE_TIME = re.compile(r"\(\d{1,2}\.\d{1,2}\.\d{4}\s+\d{1,2}:\d{2}\)$")
+
+
 
 PROVIDERS = {
     "cro": CroProvider(),
@@ -141,12 +151,33 @@ def add_action(label: str, params: dict, icon: str = "", plot: str = ""):
         isFolder=False,
     )
 
+def _ends_with_date_and_time(name: str) -> bool:
+    return bool(TEMP_DATE_TIME.search(name))
+
+@lru_cache(maxsize=None)
+def _dst_range(year: int):
+    march = datetime(year, 3, 31, 1, 0, tzinfo=timezone.utc)
+    start = march - timedelta(days=(march.weekday() + 1) % 7)
+    october = datetime(year, 10, 31, 1, 0, tzinfo=timezone.utc)
+    _end = october - timedelta(days=(october.weekday() + 1) % 7)
+    return start, _end
+
+def _utc_to_prague(utc_string: str) -> str:
+    if not utc_string.endswith("Z"):
+        return utc_string
+    dt_utc = datetime.fromisoformat(utc_string[:-1] + "+00:00")
+    start, _end = _dst_range(dt_utc.year)
+    zona = ZONE_SUMMER if start <= dt_utc < _end else ZONE_WINTER
+    return dt_utc.astimezone(zona).isoformat(timespec="seconds")
+
+
 def _format_pub_date(iso_str: str) -> str:
     if not iso_str:
         return ""
+    iso_str = _utc_to_prague(iso_str)
     try:
         dt = datetime.fromisoformat(iso_str)
-        return dt.strftime("%d.%m.%Y")
+        return dt.strftime("%d.%m.%Y %H:%M")
     except Exception:
         return iso_str[:10]
 
@@ -217,11 +248,14 @@ def show_live_list(provider_id: str, group: str):
     stations = filter_visible_stations([s for s in provider.get_stations() if s.group == group])
     now_playing = provider.get_now_playing()
     hl_color = _get_highlight_color()
-
+    hidden = get_hidden_station_ids()
+    noadhoc = "adhoc" in hidden
     min_end_ts = 0
 
     for st in stations:
         prog = now_playing.get(st.id)
+        if noadhoc and st.ad_hoc:
+            continue
         if prog:
             t_start = datetime.fromtimestamp(prog.start_ts).strftime("%H:%M") if prog.start_ts else ""
             t_end = datetime.fromtimestamp(prog.end_ts).strftime("%H:%M") if prog.end_ts else ""
@@ -259,11 +293,28 @@ def show_live_list(provider_id: str, group: str):
         if not st.ad_hoc:
             hide_url = build_url({"action": "hide_station", "station_id": st.id})
             li.addContextMenuItems([(LANG(30170), f"RunPlugin({hide_url})"),])
+        else:
+            hide_url = build_url({"action": "hide_adhoc"})
+            li.addContextMenuItems([(LANG(30184), f"RunPlugin({hide_url})"),])
+
+        json_data=json.dumps({
+            "provider": st.provider,
+            "station_id": st.id,
+            "play_url":st.stream_url.replace("https", "http"),
+            "name": st.name,
+            "logo": st.logo,
+            "use_icy": st.use_icy,
+            "title": prog.title if prog else st.name,
+            "desc": prog.description if prog else "",
+            "next_info": prog.next_info if prog else "",
+            "image": prog.image if prog else "",
+            "start_ts": prog.start_ts if prog else "",
+            "end_ts": prog.end_ts if prog else "",
+        })
 
         url = build_url({
             "action": "play_live",
-            "provider": st.provider,
-            "station_id": st.id,
+            "json_data": json_data,
         })
         xbmcplugin.addDirectoryItem(handle=HANDLE, url=url, listitem=li, isFolder=False)
 
@@ -271,71 +322,56 @@ def show_live_list(provider_id: str, group: str):
     win.setProperty("czsk_radio.next_refresh_ts", str(min_end_ts))
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc = False)
 
-def play_live(provider_id: str, station_id: str):
-    provider = PROVIDERS.get(provider_id)
-    if not provider:
-        return
-
-    stations = {s.id: s for s in provider.get_stations()}
-    st = stations.get(station_id)
-    if not st:
-        return
-
-    now_playing = provider.get_now_playing()
-    prog = now_playing.get(st.id)
-
+def play_live(json_data: str):
+    data=json.loads(json_data)
+    play_url = data.get('play_url')
     hl_color = _get_highlight_color()
-    if prog:
-        title = prog.title if not st.use_icy else st.name
-        plot_parts = [p for p in (prog.description, prog.next_info) if p]
-        plot = "\n".join(plot_parts)
-        art_thumb = (prog.image if prog.image else st.logo) or ADDON.getAddonInfo("icon")
-        t_start = datetime.fromtimestamp(prog.start_ts).strftime("%H:%M") if prog.start_ts else ""
-        t_end = datetime.fromtimestamp(prog.end_ts).strftime("%H:%M") if prog.end_ts else ""
-        time_str = f" ({t_start}–{t_end})" if (t_start and t_end) else ""
-        label = f"{st.name} » [COLOR={hl_color}]{prog.title}[/COLOR] «{time_str}"
-    else:
-        title = st.name
-        plot = ""
-        art_thumb = st.logo
-        label = st.name
 
-    li = xbmcgui.ListItem(path=st.stream_url)
+    title = data.get('title') if not data.get('use_icy') else data.get('name')
+    plot_parts = [p for p in (data.get('desc'), data.get('next_info')) if p]
+    plot = "\n".join(plot_parts)
+    art_thumb = (data.get('image') if data.get('image') else data.get('logo')) or ADDON.getAddonInfo("icon")
+    t_start = datetime.fromtimestamp(data.get('start_ts')).strftime("%H:%M") if data.get('start_ts') else ""
+    t_end = datetime.fromtimestamp(data.get('end_ts')).strftime("%H:%M") if data.get('end_ts') else ""
+    time_str = f" ({t_start}–{t_end})" if (t_start and t_end) else ""
+    label = data.get('name') if not time_str else f"{data.get('name')} » [COLOR={hl_color}]{data.get('title')}[/COLOR] «{time_str}"
+
+    li = xbmcgui.ListItem(path = play_url)
     li.setLabel(label)
+    li.setMimeType("audio/aac" if play_url.endswith('aac') else "audio/mpeg")
+    li.setContentLookup(False)
+    li.setIsFolder(False)
+
     li.setArt({
         "thumb": art_thumb,
-        "icon": st.logo or ADDON.getAddonInfo("icon"),
+        "icon": data.get('logo') or ADDON.getAddonInfo("icon"),
         "fanart": _get_dimmed_fanart(),
     })
-    li.setIsFolder(False)
     info = li.getMusicInfoTag()
     info.setTitle(label)
     info.setArtist(plot)
     info.setAlbum(LANG(30169))
+    info.setComment(data.get('desc'))
     if plot:
         info.setComment(plot)
-        vinfo = li.getVideoInfoTag()
-        vinfo.setPlot(plot)
-
-    if prog and prog.description:
-        info.setComment(prog.description)
 
     win = xbmcgui.Window(10000)
+
     win.setProperty("czsk_radio.active_station", json.dumps({
-        "id": st.id,
-        "provider": st.provider,
-        "name": st.name,
-        "stream_url": st.stream_url,
-        "logo": st.logo,
-        "use_icy": st.use_icy,
+        "id": data.get('station_id'),
+        "provider": data.get('provider'),
+        "name": data.get('name'),
+        "stream_url": play_url,
+        "logo": data.get('logo'),
+        "use_icy": data.get('use_icy'),
     }))
-    xbmc.Player().play(st.stream_url, li)
+    settings = ADDON.getSettings()
+    xbmc.Player().play(play_url, li, windowed = not settings.getBool('open_player_live'))
     del li
 
 # ------------------------------------------------------------------
 # FAVORITE SHOWS AND LATEST EPISODES OF FAVORITE
 # ------------------------------------------------------------------
-
 def show_favorites_list():
     fav_shows = favorites_db.list_favorites()
     fav_shows.sort(key=lambda s: czech_sort.key(s.title))
@@ -416,7 +452,12 @@ def show_favorites_latest():
             if effective_show and effective_show.lower() not in ep.title.lower()
             else ep.title
         )
-        label = f"[{prov_tag}] {title_text}{date_part}"
+        label = f"[{prov_tag}] {title_text}"
+        if not _ends_with_date_and_time(label):
+            if ep.part:
+                label += f" ({ep.part}/{ep.total_parts})"
+            if date_str:
+                label += f" ({date_str})"
         ep_thumb = ep.image or (sh.image if sh else "") or ADDON.getAddonInfo("icon")
 
         li = xbmcgui.ListItem(label=label)
@@ -428,18 +469,7 @@ def show_favorites_latest():
             "fanart": _get_dimmed_fanart(),
         })
 
-        info = li.getMusicInfoTag()
-        info.setTitle(ep.title)
-        if effective_show:
-            info.setAlbum(effective_show)
-            info.setArtist(effective_show)
-        if ep.duration > 0:
-            info.setDuration(ep.duration)
-        if ep.description:
-            info.setComment(ep.description)
-
         vinfo = li.getVideoInfoTag()
-        vinfo.setTitle(ep.title)
         if ep.description:
             vinfo.setPlot(ep.description)
         if ep.duration > 0:
@@ -461,7 +491,6 @@ def show_favorites_latest():
 # ------------------------------------------------------------------
 # ARCHIVE: Shows and Podcasts + Topics and Categories
 # ------------------------------------------------------------------
-
 def show_archive_providers(target_action: str):
     add_dir(
         LANG(30171),
@@ -702,7 +731,12 @@ def show_episodes_list(
 
     for idx, ep in enumerate(episodes):
         date_str = _format_pub_date(ep.published_at)
-        label = f"{ep.title} ({date_str})" if date_str else ep.title
+        label = ep.title
+        if not _ends_with_date_and_time(label):
+            if ep.part:
+                label += f" ({ep.part}/{ep.total_parts})"
+            if date_str:
+                label += f" ({date_str})"
         ep_thumb = ep.image or show_image or ADDON.getAddonInfo("icon")
         effective_show = ep.show_title or show_title
 
@@ -715,18 +749,7 @@ def show_episodes_list(
             "fanart": _get_dimmed_fanart(),
         })
 
-        info = li.getMusicInfoTag()
-        info.setTitle(ep.title)
-        if effective_show:
-            info.setAlbum(effective_show)
-            info.setArtist(effective_show)
-        if ep.duration > 0:
-            info.setDuration(ep.duration)
-        if ep.description:
-            info.setComment(ep.description)
-
         vinfo = li.getVideoInfoTag()
-        vinfo.setTitle(ep.title)
         if ep.description:
             vinfo.setPlot(ep.description)
         if ep.duration > 0:
@@ -735,7 +758,7 @@ def show_episodes_list(
         play_dict = {
             "action": "play_episode",
             "audio_url": ep.audio_url,
-            "title": ep.title,
+            "title": label,
             "show_title": effective_show,
             "image": ep_thumb,
             "description": ep.description[:500],
@@ -756,7 +779,6 @@ def show_episodes_list(
         play_url = build_url(play_dict)
         xbmcplugin.addDirectoryItem(handle=HANDLE, url=play_url, listitem=li, isFolder=False)
 
-
     if has_more:
         next_ep_params = {
             "action": "episodes_list",
@@ -775,10 +797,8 @@ def show_episodes_list(
         add_dir(
             LANG(30114).format(nav_color, page + 1),
             next_ep_params,
-            #icon=show_image,
             icon='DefaultFolder.png',
         )
-
     xbmcplugin.endOfDirectory(HANDLE)
 
 def play_episode(params: dict):
@@ -804,19 +824,12 @@ def play_episode(params: dict):
     info = li.getMusicInfoTag()
     info.setTitle(title)
     if show_title:
-        info.setAlbum(show_title)
+        info.setAlbum(description)
         info.setArtist(show_title)
     if duration > 0:
         info.setDuration(duration)
     if description:
         info.setComment(description)
-
-    vinfo = li.getVideoInfoTag()
-    vinfo.setTitle(title)
-    if description:
-        vinfo.setPlot(description)
-    if duration > 0:
-        vinfo.setDuration(duration)
 
     win = xbmcgui.Window(10000)
     win.setProperty("czsk_radio.active_station", json.dumps({
@@ -832,11 +845,28 @@ def play_episode(params: dict):
         win.setProperty("czsk_radio.next_page_ctx", next_page_ctx)
 
     xbmcplugin.setResolvedUrl(HANDLE, True, li)
+    
+    settings = ADDON.getSettings()
+    if settings.getBool('open_player_archive'):
+        player = xbmc.Player()
+        monitor = xbmc.Monitor()
+        # Wait max. 10 sec.
+        for _ in range(50):
+            if monitor.abortRequested():
+                break
+            if player.isPlaying():
+                xbmc.sleep(100)
+                xbmc.executeJSONRPC(json.dumps({
+                    "jsonrpc": "2.0",
+                    "method": "GUI.SetFullscreen",
+                    "params": {"fullscreen": True},
+                    "id": 1
+                }))
+            xbmc.sleep(200)
 
 # ------------------------------------------------------------------
 # SEARCH ACROSS ČRo AND STVR + HISTORY
 # ------------------------------------------------------------------
-
 def _get_search_history_path() -> str:
     if not os.path.exists(PROFILE_DIR):
         os.makedirs(PROFILE_DIR, exist_ok=True)
@@ -989,7 +1019,12 @@ def show_search_results(query: str = ""):
         for ep in episodes:
             date_str = _format_pub_date(ep.published_at)
             date_part = f" ({date_str})" if date_str else ""
-            label = f"[{tag}] {ep.title}{date_part}"
+            label = f"[{tag}] {ep.title}"
+            if not _ends_with_date_and_time(label):
+                if ep.part:
+                    label += f" ({ep.part}/{ep.total_parts})"
+                if date_part:
+                    label += f" ({date_str})"
             ep_thumb = ep.image or ADDON.getAddonInfo("icon")
 
             li = xbmcgui.ListItem(label=label)
@@ -1001,18 +1036,7 @@ def show_search_results(query: str = ""):
                 "fanart": _get_dimmed_fanart(),
             })
 
-            info = li.getMusicInfoTag()
-            info.setTitle(ep.title)
-            if ep.show_title:
-                info.setAlbum(ep.show_title)
-                info.setArtist(ep.show_title)
-            if ep.duration > 0:
-                info.setDuration(ep.duration)
-            if ep.description:
-                info.setComment(ep.description)
-
             vinfo = li.getVideoInfoTag()
-            vinfo.setTitle(ep.title)
             if ep.description:
                 vinfo.setPlot(ep.description)
             if ep.duration > 0:
@@ -1030,7 +1054,6 @@ def show_search_results(query: str = ""):
             xbmcplugin.addDirectoryItem(handle=HANDLE, url=play_url, listitem=li, isFolder=False)
 
     xbmcplugin.endOfDirectory(HANDLE)
-
 
 
 ALPHABET_CRO = [
@@ -1119,7 +1142,7 @@ def router():
     elif action == "live_list":
         show_live_list(params.get("provider", ""), params.get("group", ""))
     elif action == "play_live":
-        play_live(params.get("provider", ""), params.get("station_id", ""))
+        play_live(params.get("json_data"))
     elif action == "select_stations":
         cro_stations = [s for s in PROVIDERS["cro"].get_stations() if not s.ad_hoc]
         stvr_stations = PROVIDERS["stvr"].get_stations()
@@ -1129,6 +1152,9 @@ def router():
             xbmc.executebuiltin("Container.Refresh")
     elif action == "hide_station":
         hide_station(params.get("station_id", ""))
+        xbmc.executebuiltin("Container.Refresh")
+    elif action == "hide_adhoc":
+        hide_adhoc()
         xbmc.executebuiltin("Container.Refresh")
     elif action == "favorites_list":
         show_favorites_list()
