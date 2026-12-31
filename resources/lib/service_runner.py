@@ -9,11 +9,13 @@ import xbmcgui
 import xbmcvfs
 import os
 import time
+from datetime import timezone, timedelta, datetime as dt
 
 from resources.lib import pvr_gen
 from resources.lib.providers.cro import CroProvider
 from resources.lib.providers.stvr import StvrProvider
-from datetime import datetime as dt
+from resources.lib.helper import _get_dimmed_fanart, _format_pub_date, _ends_with_date_and_time
+
 
 ADDON = xbmcaddon.Addon()
 ADDON_ID = ADDON.getAddonInfo("id")
@@ -34,7 +36,6 @@ GENERIC_ICY_TITLES = {
 }
 
 def check_and_update_pvr(addon):
-    
     settings = ADDON.getSettings()
     if not settings.getBool('auto_pvr_gen'):
         return
@@ -71,35 +72,48 @@ def check_and_update_pvr(addon):
             pvr_gen.write_epg(stations, cro, stvr, epg_path)
             xbmc.log('[ČRo & STVR] Generovani PVR dokonceno.', xbmc.LOGINFO)
 
-
-
 class ArchivePlayer(xbmc.Player):
-    def __init__(self, win: xbmcgui.Window):
+    def __init__(self, win: xbmcgui.Window, monitor: xbmc.Monitor):
         super().__init__()
         self.win = win
+        self.monitor = monitor
         self._last_started_url = ""
+        self.last_known_fullscreen = False
 
     def onPlayBackStarted(self):
+        self.last_known_fullscreen = False
         try:
             self._last_started_url = self.getPlayingFile() or ""
         except Exception:
             self._last_started_url = ""
 
     def onAVStarted(self):
+        self.last_known_fullscreen = False
         try:
             self._last_started_url = self.getPlayingFile() or ""
         except Exception:
             self._last_started_url = ""
 
     def onPlayBackStopped(self):
+        # If the user manually stops playback (X key), we cancel any pending transition.
         self._last_started_url = ""
+        self.win.clearProperty("czsk_radio.pending_next_page")
         self.win.clearProperty("czsk_radio.next_page_ctx")
 
     def onPlayBackEnded(self):
+        # Check whether the last episode on the page has finished playing
         raw_ctx = self.win.getProperty("czsk_radio.next_page_ctx")
-        if not raw_ctx:
-            return
+        if raw_ctx and self._last_started_url:
+            ctx = json.loads(raw_ctx)
+            if ctx.get("trigger_url") == self._last_started_url:
+                was_fullscreen = self.last_known_fullscreen
+                self.win.setProperty("czsk_radio.pending_next_page", json.dumps({
+                    "run_at": time.monotonic() + 0.5,
+                    "was_fullscreen": was_fullscreen,
+                }))
 
+    def _load_and_play_next_page(self, was_fs):
+        raw_ctx = self.win.getProperty("czsk_radio.next_page_ctx")
         try:
             ctx = json.loads(raw_ctx)
         except Exception:
@@ -145,16 +159,25 @@ class ArchivePlayer(xbmc.Player):
         for ep in episodes:
             ep_thumb = ep.image or show_image or ADDON.getAddonInfo("icon")
             effective_show = ep.show_title or show_title
-            li = xbmcgui.ListItem(label=ep.title, path=ep.audio_url)
+
+            date_str = _format_pub_date(ep.published_at)
+            label = ep.title
+            if not _ends_with_date_and_time(label):
+                if ep.part:
+                    label += f" ({ep.part}/{ep.total_parts})"
+                if date_str:
+                    label += f" ({date_str})"
+
+            li = xbmcgui.ListItem(label=label, path=ep.audio_url)
             li.setProperty("IsPlayable", "true")
             li.setArt({
                 "icon": ep_thumb,
                 "thumb": ep_thumb,
                 "poster": ep_thumb,
-                "fanart": ADDON.getAddonInfo("fanart"),
+                "fanart": _get_dimmed_fanart(),
             })
             info = li.getMusicInfoTag()
-            info.setTitle(ep.title)
+            info.setTitle(label)
             if effective_show:
                 info.setAlbum(effective_show)
                 info.setArtist(effective_show)
@@ -183,9 +206,11 @@ class ArchivePlayer(xbmc.Player):
             "use_icy": False,
         }))
 
-        # If this show is open in the GUI, we will also move the displayed page in Kodi
+        # We only update the list if the list window is actually open in the foreground
+        is_list_active = xbmc.getCondVisibility("Window.IsActive(music) | Window.IsActive(videos)")
         folder_path = xbmc.getInfoLabel("Container.FolderPath") or ""
-        if folder_path.startswith(f"plugin://{ADDON_ID}/") and "action=episodes_list" in folder_path:
+
+        if is_list_active and folder_path.startswith(f"plugin://{ADDON_ID}/") and "action=episodes_list" in folder_path:
             from urllib.parse import urlencode
             new_url = f"plugin://{ADDON_ID}/?" + urlencode({
                 "action": "episodes_list",
@@ -200,6 +225,27 @@ class ArchivePlayer(xbmc.Player):
 
         self.play(playlist)
 
+        # If the user was previously in full-screen mode, we will return them to that state after starting a new playlist
+        if was_fs:
+            monitor = xbmc.Monitor()
+            for _ in range(50):
+                if monitor.abortRequested():
+                    break
+                if xbmc.getCondVisibility("Window.IsActive(visualisation) | Window.IsActive(fullscreenvideo)"):
+                    break
+                is_busy = xbmc.getCondVisibility("Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)")
+                if self.isPlaying() and not is_busy:
+                    xbmc.sleep(250)
+                    res = xbmc.executeJSONRPC(json.dumps({
+                        "jsonrpc": "2.0",
+                        "method": "GUI.SetFullscreen",
+                        "params": {"fullscreen": True},
+                        "id": 1
+                    }))
+                    if '"error"' not in res:
+                        break
+                xbmc.sleep(200)
+
 def _get_highlight_color() -> str:
     val = (xbmcaddon.Addon().getSetting("highlight_color") or "").strip()
     return val if len(val) == 8 else "FF00FFF0"
@@ -208,7 +254,7 @@ class RadioMonitor(xbmc.Monitor):
     def __init__(self):
         super().__init__()
         self.win = xbmcgui.Window(10000)
-        self.player = ArchivePlayer(self.win)
+        self.player = ArchivePlayer(self.win, self)
         self._last_station_id = ""
         self._current_prog_end = 0
         self._last_prog_title = ""
@@ -277,11 +323,11 @@ class RadioMonitor(xbmc.Monitor):
             #li = xbmcgui.ListItem(path=self.player.getPlayingFile())
             thumb = prog.image or station.get("logo") or ADDON.getAddonInfo("icon")
             plitem = self.player.getPlayingItem()
-            fanart = plitem.getArt('fanart')
+            
             li.setArt({
                 "thumb": thumb,
                 "icon": station.get("logo") or ADDON.getAddonInfo("icon"),
-                "fanart": fanart, #"fanart": ADDON.getAddonInfo("fanart"),
+                "fanart": _get_dimmed_fanart(),
             })
 
             tag = li.getMusicInfoTag()
@@ -304,7 +350,6 @@ class RadioMonitor(xbmc.Monitor):
             self.player.updateInfoTag(li)
         except Exception:
             pass
-            
 
     def _check_gui_refresh(self):
         next_ts_str = self.win.getProperty("czsk_radio.next_refresh_ts")
@@ -325,6 +370,19 @@ class RadioMonitor(xbmc.Monitor):
     def run(self):
         while not self.abortRequested():
             now = int(time.time())
+            if self.player.isPlaying():
+                is_fs = bool(xbmc.getCondVisibility("Window.IsActive(visualisation) | Window.IsActive(fullscreenvideo)"))
+                if is_fs != self.player.last_known_fullscreen:
+                    self.player.last_known_fullscreen = is_fs
+
+            raw_pending = self.win.getProperty("czsk_radio.pending_next_page")
+            if raw_pending:
+                task = json.loads(raw_pending)
+                if time.monotonic() >= task["run_at"]:
+                    # We will delete it immediately so that it doesn't get triggered repeatedly.
+                    self.win.clearProperty("czsk_radio.pending_next_page")
+                    self.player._load_and_play_next_page(task["was_fullscreen"])
+
             station = self._get_active_station()
 
             if self._is_playing_our_stream(station):
@@ -351,7 +409,7 @@ class RadioMonitor(xbmc.Monitor):
                 self._last_pvr_check = now
                 check_and_update_pvr(ADDON)
 
-            if self.waitForAbort(5):
+            if self.waitForAbort(0.3):
                 break
 
 

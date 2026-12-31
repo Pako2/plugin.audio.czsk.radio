@@ -87,7 +87,6 @@ def open_station_selector(stations: List[Station]) -> bool:
         return False
 
     selected_set = set(selected)
-    xbmc.log("################### selected_set = {}".format(selected_set), xbmc.LOGINFO)
     new_hidden = {
         st.id for idx, st in enumerate(clean_stations)
         if idx+1 not in selected_set

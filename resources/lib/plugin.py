@@ -5,8 +5,7 @@ import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone, timedelta
-from functools import lru_cache
+from datetime import datetime
 from urllib.parse import parse_qsl, quote, urlencode
 
 import xbmc
@@ -25,9 +24,7 @@ from resources.lib.stations_filter import (
     open_station_selector,
     get_hidden_station_ids,
 )
-from PIL import Image
-import re
-
+from resources.lib.helper import _get_dimmed_fanart, _format_pub_date, _ends_with_date_and_time
 
 ADDON = xbmcaddon.Addon()
 ADDON_NAME = ADDON.getAddonInfo('name')
@@ -36,12 +33,6 @@ ADDON_DIR = xbmcvfs.translatePath(ADDON.getAddonInfo('path'))
 HANDLE = int(sys.argv[1])
 BASE_URL = sys.argv[0]
 handle = int(sys.argv[1])
-ALPHA = 0.85
-ZONE_SUMMER = timezone(timedelta(hours=2))
-ZONE_WINTER = timezone(timedelta(hours=1))
-TEMP_DATE_TIME = re.compile(r"\(\d{1,2}\.\d{1,2}\.\d{4}\s+\d{1,2}:\d{2}\)$")
-
-
 
 PROVIDERS = {
     "cro": CroProvider(),
@@ -56,32 +47,6 @@ def notify(text, icon = None, backgr = False):
         return
     icon = icon  if icon is not None else ADDON.getAddonInfo('icon')
     xbmcgui.Dialog().notification(ADDON_NAME, text, icon, 4500)
-
-def _get_dimmed_fanart():
-    # The name of the target file with the current ALPHA parameter (eg fanart_dim_85.jpg)
-    target_filename = f"fanart_dim_{str(ALPHA).replace('0.','')}.jpg"
-    target_path = os.path.join(PROFILE_DIR, target_filename)
-    # 1. If the current version already exists, we will immediately return it
-    if os.path.exists(target_path):
-        return target_path
-    # 2. Otherwise, we will delete any older versions with different parameters
-    for fname in os.listdir(PROFILE_DIR):
-        if fname.startswith("fanart_dim_") and fname.endswith(".jpg"):
-            try:
-                os.remove(os.path.join(PROFILE_DIR, fname))
-            except OSError:
-                pass
-    # 3. We will generate a new version from the default fanart.jpg in the resources plugin
-    source_path = ADDON.getAddonInfo("fanart")
-    try:
-        img = Image.open(source_path).convert("RGB")
-        black = Image.new("RGB", img.size, (0, 0, 0))
-        newimg = Image.blend(img, black, alpha=ALPHA)
-        newimg.save(target_path, quality=85)
-        return target_path
-    except Exception as e:
-        xbmc.log(f"[ČRo & STVR] Fanart dim error: {e}", xbmc.LOGERROR)
-        return source_path
 
 def _get_provider_icon(provider: str) -> str:
     target_filename = f"{provider}_256x256.png"
@@ -150,36 +115,6 @@ def add_action(label: str, params: dict, icon: str = "", plot: str = ""):
         listitem=li,
         isFolder=False,
     )
-
-def _ends_with_date_and_time(name: str) -> bool:
-    return bool(TEMP_DATE_TIME.search(name))
-
-@lru_cache(maxsize=None)
-def _dst_range(year: int):
-    march = datetime(year, 3, 31, 1, 0, tzinfo=timezone.utc)
-    start = march - timedelta(days=(march.weekday() + 1) % 7)
-    october = datetime(year, 10, 31, 1, 0, tzinfo=timezone.utc)
-    _end = october - timedelta(days=(october.weekday() + 1) % 7)
-    return start, _end
-
-def _utc_to_prague(utc_string: str) -> str:
-    if not utc_string.endswith("Z"):
-        return utc_string
-    dt_utc = datetime.fromisoformat(utc_string[:-1] + "+00:00")
-    start, _end = _dst_range(dt_utc.year)
-    zona = ZONE_SUMMER if start <= dt_utc < _end else ZONE_WINTER
-    return dt_utc.astimezone(zona).isoformat(timespec="seconds")
-
-
-def _format_pub_date(iso_str: str) -> str:
-    if not iso_str:
-        return ""
-    iso_str = _utc_to_prague(iso_str)
-    try:
-        dt = datetime.fromisoformat(iso_str)
-        return dt.strftime("%d.%m.%Y %H:%M")
-    except Exception:
-        return iso_str[:10]
 
 def _iso_sort_key(iso_str: str) -> int:
     if not iso_str:
@@ -288,7 +223,6 @@ def show_live_list(provider_id: str, group: str):
         if plot:
             vinfo = li.getVideoInfoTag()
             vinfo.setPlot(plot)
-            #vinfo.setTitle(display_title)
 
         if not st.ad_hoc:
             hide_url = build_url({"action": "hide_station", "station_id": st.id})
@@ -846,6 +780,7 @@ def play_episode(params: dict):
 
     xbmcplugin.setResolvedUrl(HANDLE, True, li)
     
+
     settings = ADDON.getSettings()
     if settings.getBool('open_player_archive'):
         player = xbmc.Player()
@@ -854,14 +789,44 @@ def play_episode(params: dict):
         for _ in range(50):
             if monitor.abortRequested():
                 break
+            # Pokud už je okno přehrávače otevřené, máme hotovo a končíme
+            if xbmc.getCondVisibility("Window.IsActive(visualisation) | Window.IsActive(fullscreenvideo)"):
+                break
             if player.isPlaying():
-                xbmc.sleep(100)
+                xbmc.sleep(250)
                 xbmc.executeJSONRPC(json.dumps({
                     "jsonrpc": "2.0",
                     "method": "GUI.SetFullscreen",
                     "params": {"fullscreen": True},
                     "id": 1
                 }))
+            xbmc.sleep(200)
+    return
+
+
+
+    settings = ADDON.getSettings()
+    if settings.getBool('open_player_archive'):
+        player = xbmc.Player()
+        monitor = xbmc.Monitor()
+        # Wait max. 10 sec.
+        res = "error"
+        for _ in range(50):
+            if monitor.abortRequested():
+                break
+            if xbmc.getCondVisibility("Window.IsActive(visualisation) | Window.IsActive(fullscreenvideo)"):
+                break
+            is_busy = xbmc.getCondVisibility("Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)")
+            if player.isPlaying() and not is_busy:
+                xbmc.sleep(250)
+                res = xbmc.executeJSONRPC(json.dumps({
+                    "jsonrpc": "2.0",
+                    "method": "GUI.SetFullscreen",
+                    "params": {"fullscreen": True},
+                    "id": 1
+                }))
+                if '"error"' not in res:
+                    break
             xbmc.sleep(200)
 
 # ------------------------------------------------------------------
